@@ -54,7 +54,7 @@ void* ArenaAllocator::Alloc(size_t size, size_t alignment)
 	size_t usedSpace = GetUsedSpace();
 	size_t remainingSpace = totalSize - usedSpace;
 
-	// Check if padding space is available first, then safely substract (no wrap-around)
+	// Check if padding space is available first, then safely subtract (no wrap-around)
 	if (padding > remainingSpace) return nullptr;
 	if (size > remainingSpace - padding) return nullptr;
 

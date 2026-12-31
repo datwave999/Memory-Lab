@@ -4,7 +4,7 @@
 - If malloc needs more memory than what is currently mapped to your program's virtual memory space, it has to wake up the kernel (via a system call). This is very slow and forces the OS to increase your virtual memory pool.
 - malloc also wastes space for bookkeeping. Because it has to know exactly how much memory to delete later, it stores metadata (a header) right in front of the memory it gives you. On top of that, it rounds up the size you asked for to standard block sizes (like 16 or 32 bytes) to keep memory aligned. This wasted space inside the allocated block is called **Internal Fragmentation**.
 - Also, for example, if malloc manages a 64MB pool and half of the data is freed over time, leaving 32MB of free space. If we then ask for 32MB of contiguous data, it might not be able to give it to us because that free space is chopped up into little holes scattered between active data. This is called **External Fragmentation**.
-- Because the standard heap (virtual memory space shared by the entire process) is a global  shared by all threads in your program, malloc() and free() must use mutexes internally to prevent two threads from grabbing the exact same piece of memory at the exact same time. IF two threads try to grab the exact same memory, the OS forces one to wait, and you don't just lose time waiting for the lock, you also suffer a context switch, which wipes out CPU caches and forces your thread to fetch data from main memory again.
+- Because the standard heap (virtual memory space shared by the entire process) is a global resource shared by all threads in your program, malloc() and free() must use mutexes internally to prevent two threads from grabbing the exact same piece of memory at the exact same time. IF two threads try to grab the exact same memory, the OS forces one to wait, and you don't just lose time waiting for the lock, you also suffer a context switch, which wipes out CPU caches and forces your thread to fetch data from main memory again.
 
 # The Fix (Bump Allocator): 
 - **Pre-Allocation & Pre-Faulting:**
@@ -12,12 +12,12 @@
     - The Result: We force the hardware to map 100% of the physical RAM. The OS is never disturbed.
 
 - **The Bump Pointer:**
-    - The Fix: We treat the 1GB block as a blank canvas. We maintain a single bump_pointer. When a user requests N bytes, we simply do bump_pointer += N. There are no hidden headers, no linked lists to search, and no wasted space.
-    - The Result: Allocation goes from taking hundreds of CPU cycles to exactly 1 cycle (basic addition). Allocator induced Internal Fragmentation is avoided.
+    - The Fix: We treat the block (2 MiB in the pipeline) as a blank canvas. We maintain a single bump_pointer. When a user requests N bytes, we simply do bump_pointer += padding + N. There are no hidden headers and no linked lists to search. The only space lost is the padding needed for alignment.
+    - The Result: Allocation is only a few arithmetic operations and bounds checks. In the Release x64 benchmark it averaged about 1.39 ns with 8-byte alignment and 0.33 ns with 1-byte alignment, including the benchmark loop. Sizes are not rounded up to standard block sizes, so that source of Internal Fragmentation is avoided.
 
 - **Bitwise Alignment Math (Fixes Hardware Penalties):**
-    - The Fix: Unaligned data causes hardware penalties or crashes. Instead of using slow modulo division (%) to align our pointer, we use the bitwise formula: Aligned = (Pointer + Alignment - 1) & ~(Alignment - 1).
-    - The Result: Perfect power-of-two alignment calculated in 2 CPU cycles.
+    - The Fix: Unaligned data causes hardware penalties or crashes. Instead of using slow modulo division (%) to align our pointer, we find the misalignment with a bitwise AND: Misalignment = Pointer & (Alignment - 1). If it is 0, no padding is needed. Otherwise, Padding = Alignment - Misalignment, and Aligned = Pointer + Padding.
+    - The Result: Every returned address is correctly aligned for any power-of-two alignment, without a division. Other alignments are rejected.
 
 - **O(1) Batch Reset (Fixes the "Free" problem):**
     - The Fix: We don't call free() on individual objects. When all the data is completely processed, we just set bump_pointer = start_pointer.
@@ -36,6 +36,7 @@ The tests in `tests/test_arena.cpp` are called by `RunArenaTests()`. Each test r
 | `Alignment()`              | After allocating one byte, an eight-byte allocation succeeds with each alignment in `{1, 2, 4, 8, 16, 32, 64}` and returns a divisible address; alignment 3 is rejected without changing used space                                        |
 | `Capacity()`               | Allocating the full 64 KiB capacity succeeds and reports the arena as full; another byte is rejected; in a fresh arena with eight bytes used, requesting one byte more than the remaining capacity is rejected without changing used space |
 | `PaddingExceedsCapacity()` | A 16-byte arena accepts a 15-byte allocation; its base is checked for 32-byte alignment; a one-byte request with alignment 32 is rejected because the required 17 padding bytes exceed the one byte remaining; used space stays unchanged  |
+
 **Results**:
 
 ![Arena test results](images/Pasted%20image%2020261004011327.png)

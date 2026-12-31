@@ -222,7 +222,7 @@ bool PaddingExceedsCapacity() {
 		return false;
 	}
 
-	// Confirm the base alignment needed by this test (Handeled by OS)
+	// Confirm the base alignment needed by this test (Handled by OS)
 	if (reinterpret_cast<uintptr_t>(ptr) % 32 != 0) {
 		std::cerr << "  Arena base was not 32-byte aligned\n";
 		return false;

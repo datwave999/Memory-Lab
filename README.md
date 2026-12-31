@@ -87,6 +87,6 @@ Memory-Lab/
 - [C++ memory functions](https://learn.microsoft.com/en-us/cpp/standard-library/memory-functions?view=msvc-170#construct_at) for constructing objects in pre-allocated storage.
 - [Fedor Pikus’s “C++ Atomics, From Basic to Advanced”](https://www.youtube.com/watch?v=ZQFzMfHIxng), a CppCon talk on atomics and lock-free concurrency.
 
-### Use of AI
+### How I Use AI
 
-I use AI to learn unfamiliar concepts, figure out how to properly structure the project, and work through the implementation of new features. I don't have AI agents writing all the code for me. I mostly write the code myself. When I do use an AI-generated snippet, it's a short section that I read and understand line by line before using it.
+I use AI like a mentor: to learn new concepts, talk through design decisions and get feedback on my work. I write the code myself, and when AI helps with a short snippet, I make sure I understand it before using it.
