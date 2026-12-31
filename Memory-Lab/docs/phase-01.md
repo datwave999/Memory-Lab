@@ -38,7 +38,7 @@ The tests in `tests/test_arena.cpp` are called by `RunArenaTests()`. Each test r
 | `PaddingExceedsCapacity()` | A 16-byte arena accepts a 15-byte allocation; its base is checked for 32-byte alignment; a one-byte request with alignment 32 is rejected because the required 17 padding bytes exceed the one byte remaining; used space stays unchanged  |
 **Results**:
 
-![[Pasted image 20261004011327.png]]
+![Arena test results](images/Pasted%20image%2020261004011327.png)
 
 ## Manual Memory Usage Experiment
 
@@ -48,4 +48,4 @@ The tests in `tests/test_arena.cpp` are called by `RunArenaTests()`. Each test r
 - Checked size of Allocation before and after Reset
 - Confirmed that 2GB ram is "Pre-Faulted" using Task Manager
 
-![[Pasted image 20261003222142.png]]
+![Memory usage in Task Manager](images/Pasted%20image%2020261003222142.png)

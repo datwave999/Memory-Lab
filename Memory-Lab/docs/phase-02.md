@@ -103,7 +103,7 @@ This is a single-thread example. In the pipeline, one producer thread calls `Pus
 | `Concurrent()` | One thread pushes pointers to integers 0 through 999; another checks that each pointer and integer arrives in order using an eight-slot queue |
 
 ### Test Results:
-![[Pasted image 20261005193749.png]]
+![SPSC queue test results](images/Pasted%20image%2020261005193749.png)
 
 ### Limitations
 

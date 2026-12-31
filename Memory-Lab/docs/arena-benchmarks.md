@@ -3,11 +3,11 @@
 
 ### Debug x64 Configuration:
 
-![[Pasted image 20261005123134.png]]
+![Arena benchmark result, Debug x64](images/Pasted%20image%2020261005123134.png)
 
 ### Release x64 Configuration:
 
-![[Pasted image 20261005123210.png]]
+![Arena benchmark result, Release x64](images/Pasted%20image%2020261005123210.png)
 
 ### Why Debug and Release results differ
 

@@ -35,11 +35,11 @@ The custom pipeline achieved approximately **4.30 times the throughput** and use
 
 ### Arena Allocator + SPSC Queue
 
-![[Pasted image 20261005231759.png]]
+![Pipeline result](images/Pasted%20image%2020261005231759.png)
 
 ### Basic Pipeline Using new/delete and Mutex
 
-![[Pasted image 20261005231828.png]]
+![Basic pipeline result](images/Pasted%20image%2020261005231828.png)
 
 ## Why the Implementations Differ
 
