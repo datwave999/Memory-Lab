@@ -13,7 +13,8 @@ The implementation is in `include/SPSCQueue.h`. **SPSC** means **Single-Producer
     - The Fix: Allocate an array of `T*` pointers once in the constructor using `new T*[slotCount]{0}`. The pointers initially contain `nullptr`.
     - The Result: `Push()` and `Pop()` use existing slots without allocating memory. The array cannot resize, and the destructor releases it with `delete[]`.
 
-- **Circular Positions:**    - The Fix: Keep two positions, `back` and `front`. When a position reaches the end of the array, wrap it back to zero.
+- **Circular Positions:**
+    - The Fix: Keep two positions, `back` and `front`. When a position reaches the end of the array, wrap it back to zero.
     - The Result: Slots can be reused continuously without shifting any pointers.
 
 - **Atomic Progress Updates:**
@@ -23,6 +24,11 @@ The implementation is in `include/SPSCQueue.h`. **SPSC** means **Single-Producer
 - **Separate Cache Lines:**
     - The Fix: Declare `back` and `front` with `alignas(64)` so their addresses are aligned to separate assumed 64-byte cache lines.
     - The Result: Updating one position does not invalidate the cache line containing the other position. The threads still exchange cache data when reading each other's progress.
+
+- **Private Copies of the Other Index:**
+    - The Problem: Even on separate cache lines, every `Push()` read `front` and every `Pop()` read `back`, so those lines kept moving between the cores.
+    - The Fix: The producer keeps its own copy of `front` (`producerFront`), and the consumer keeps its own copy of `back` (`consumerBack`). Each side checks its copy first and reloads the real index only when the queue looks full or empty.
+    - Why It Is Safe: The copy can be old, but an old `front` only makes the producer think there is less free space than there really is, so it can never overwrite a slot that is still in use. It is the same the other way around: an old `back` only makes the consumer think there are fewer items. The copies are normal variables because only one thread uses each one.
 
 # Understanding the Storage:
 
@@ -44,7 +50,7 @@ Because `slotCount` is a power of two, this expression wraps an index in the sam
 ## Producer: `Push(T* pointer)`
 1. Read the current `back` position.
 2. Calculate the next position, wrapping around if necessary.
-3. If the next position equals `front`, return `false`: no free slot is currently observed.
+3. If the next position equals `producerFront`, the queue looks full, so reload `front` into `producerFront` and check again. If they are still equal, return `false`: no free slot is currently observed.
 4. Write the supplied pointer into `buffer[currentBack]`.
 5. Publish the new `back` position and return `true`.
 
@@ -52,7 +58,7 @@ The pointer is written **before** the producer announces that it is available. O
 
 ## Consumer: `Pop(T*& pointer)`
 1. Read the current `front` position.
-2. If it equals `back`, return `false`: no queued pointer is currently observed.
+2. If it equals `consumerBack`, the queue looks empty, so reload `back` into `consumerBack` and check again. If they are still equal, return `false`: no queued pointer is currently observed.
 3. Copy the pointer from `buffer[currentFront]` into the caller's variable.
 4. Publish the next `front` position and return `true`.
 
@@ -100,7 +106,7 @@ This is a single-thread example. In the pipeline, one producer thread calls `Pus
 | `Empty()` | Pop returns false when the queue starts empty |
 | `SinglePointer()` | Push and pop preserve the exact pointer and value; the queue is empty afterward |
 | `FIFOAndWraparound()` | A four-slot queue fills and drains in FIFO order across 10 cycles, checking full and empty behavior while the positions wrap around |
-| `Concurrent()` | One thread pushes pointers to integers 0 through 999; another checks that each pointer and integer arrives in order using an eight-slot queue |
+| `Concurrent()` | One thread pushes pointers to integers 0 through 999,999; another checks that each pointer and integer arrives in order using an eight-slot queue |
 
 ### Test Results:
 ![SPSC queue test results](images/Pasted%20image%2020261005193749.png)

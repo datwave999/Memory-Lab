@@ -36,8 +36,9 @@ public:
 
         std::size_t nextBack = (currentBack + 1) & (slotCount - 1);
 
-        if (nextBack == front.load(std::memory_order_acquire)) {
-            return false;
+        if (nextBack == producerFront) {
+            producerFront = front.load(std::memory_order_acquire);
+            if (nextBack == producerFront) return false;
         }
 
         buffer[currentBack] = pointer;
@@ -51,8 +52,9 @@ public:
     {
         std::size_t currentFront = front.load(std::memory_order_relaxed);
 
-        if (currentFront == back.load(std::memory_order_acquire)) {
-            return false;
+        if (currentFront == consumerBack) {
+            consumerBack = back.load(std::memory_order_acquire);
+            if (currentFront == consumerBack) return false;
         }
 
         pointer = buffer[currentFront];
@@ -70,4 +72,7 @@ private:
 
     alignas(64) T** buffer = nullptr;
     std::size_t slotCount = 2;
+
+    alignas(64) std::size_t consumerBack = 0;
+    alignas(64) std::size_t producerFront = 0;
 };

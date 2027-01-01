@@ -7,6 +7,7 @@
 #include <limits>
 #include <stdexcept>
 #include <thread>
+#include <vector>
 
 namespace {
 
@@ -97,8 +98,8 @@ bool FIFOAndWraparound() {
 }
 
 bool Concurrent() {
-    const int count = 1000;
-    int values[count]{0};
+    const int count = 1'000'000;
+    std::vector<int> values(count, 0);
     SPSCQueue<int> queue(8);
     bool correctOrder = true;
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(15);
