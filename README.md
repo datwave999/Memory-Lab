@@ -7,7 +7,7 @@ A C++20 systems programming project that combines a custom arena allocator with 
 | Phase | Component | Features |
 | --- | --- | --- |
 | 1 | Arena allocator | Windows `VirtualAlloc`, page pre-faulting, power-of-two alignment, no per-allocation metadata, and O(1) reset |
-| 2 | SPSC ring buffer | Bounded pointer storage, acquire/release ordering, indices on separate 64-byte cache lines, and no mutex in push/pop |
+| 2 | SPSC ring buffer | Bounded pointer storage, acquire/release ordering, indices on separate 64-byte cache lines, private copies of the other side's index, and no mutex in push/pop |
 | 3 | Producer-consumer pipeline | Arena-backed packets, sequence validation, checksum accumulation, and safe memory recycling across batches |
 
 The producer allocates and initializes each packet, then publishes its pointer. The consumer reads packets one at a time and maintains a count and checksum. After finishing a batch, it publishes a completion acknowledgement with release ordering. The producer observes that acknowledgement with acquire ordering before resetting the arena.
@@ -24,7 +24,7 @@ Requirements: Windows on x86/x64, Visual Studio with the **Desktop development w
 2. Select **Release** and **x64** for performance measurements.
 3. Build the solution and run without debugging using **Ctrl+F5**.
 
-The program runs arena and SPSC tests first. If they pass, it runs the arena allocator measurements, the arena/SPSC pipeline, and the basic pipeline. It returns 0 on success and 1 if a test, validation, or measurement fails.
+The program runs the arena, SPSC, and pipeline tests first. If they pass, it runs the arena allocator measurements, the arena/SPSC pipeline, and the basic pipeline. It returns 0 on success and 1 if a test, validation, or measurement fails.
 
 Default pipeline settings are in [Pipeline.h](Memory-Lab/include/Pipeline.h):
 
@@ -39,18 +39,18 @@ Default pipeline settings are in [Pipeline.h](Memory-Lab/include/Pipeline.h):
 
 ## Recorded Pipeline Results
 
-The documented Release x64 runs produced:
+Each pipeline ran 50 times in Release x64 on an Intel Core i7-14650HX, alternating which one went first:
 
-| Pipeline | Elapsed time | Messages per second |
-| --- | --- | --- |
-| Arena allocator + SPSC queue | 0.151415 s | 55,401,580 |
-| `new/delete` + mutex-backed queue | 0.651793 s | 12,870,047 |
+| Pipeline | Median messages/s | Min | Max |
+| --- | --- | --- | --- |
+| Arena allocator + SPSC queue | 100.2 million | 51.5 million | 404.9 million |
+| `new/delete` + mutex-backed queue | 13.5 million | 10.9 million | 14.7 million |
 
-Both runs processed 8,388,608 messages, passed validation, and produced the expected checksum of **35,184,376,283,136**. The custom pipeline achieved approximately **4.30 times the throughput** in this comparison.
+The custom pipeline's median throughput was about **7.4 times** the basic pipeline's. All 100 runs processed 8,388,608 messages, passed validation, and produced the expected checksum of **35,184,376,283,136**.
 
 Timing starts after both workers reach a start gate and ends after the producer observes the final completion acknowledgement, including the custom pipeline's final arena reset. Setup, thread creation, joins, final validation, and printing are excluded. Message allocation, initialization, queue operations, processing, deletion or recycling, and waiting are included.
 
-These are individual runs, not repeated-run statistics. Results depend on the machine and workload, measure the combined allocator and queue designs, and do not establish individual packet latency. See [pipeline measurements](Memory-Lab/docs/pipeline-benchmarks.md) for screenshots and details.
+The custom pipeline varies a lot between runs, so the speedup is approximate. Results depend on the machine and workload, measure the combined allocator and queue designs, and do not establish individual packet latency. See [pipeline measurements](Memory-Lab/docs/pipeline-benchmarks.md) for the full results and details.
 
 ## Documentation
 
@@ -68,7 +68,7 @@ README.md
 Memory-Lab/
     include/       Arena, queue, and pipeline declarations
     src/           Arena and pipeline implementations; program entry point
-    tests/         Arena and SPSC test suites
+    tests/         Arena, SPSC, and pipeline test suites
     benchmarks/    Arena and custom pipeline measurements, and basic pipeline
     docs/          Phase explanations, results, and screenshots
 ```

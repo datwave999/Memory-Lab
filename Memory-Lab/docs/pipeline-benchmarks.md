@@ -22,34 +22,30 @@ Throughput = Messages processed / Elapsed seconds
 
 ## Release x64 Results
 
-The following values are from the runs shown in the screenshots below:
+Each pipeline ran 50 times, alternating which one went first. Every run used a new process. The runs were started by a small separate program (not in this repository) that calls the two timing functions above and is built with the same Release x64 settings.
 
-| Pipeline | Elapsed time | Messages per second |
-| --- | --- | --- |
-| Arena allocator + SPSC queue | 0.151415 s | 55,401,580 |
-| `new/delete` + mutex-backed queue | 0.651793 s | 12,870,047 |
+Machine: Intel Core i7-14650HX, Windows 11, plugged in, Balanced power plan. Visual Studio and a browser were open in the background, with about 6% CPU load just before the runs.
 
-Both runs reported **Validation: PASS**, processed 8,388,608 messages, and produced the expected checksum of **35,184,376,283,136**.
+| Pipeline | Median messages/s | Min | Max | Median elapsed time |
+| --- | --- | --- | --- | --- |
+| Arena allocator + SPSC queue | 100.2 million | 51.5 million | 404.9 million | 0.084 s |
+| `new/delete` + mutex-backed queue | 13.5 million | 10.9 million | 14.7 million | 0.620 s |
 
-The custom pipeline achieved approximately **4.30 times the throughput** and used **76.8% less elapsed time** for this workload.
+The custom pipeline's median throughput was about **7.4 times** the basic pipeline's for this workload.
 
-### Arena Allocator + SPSC Queue
+All 100 runs passed validation: each processed 8,388,608 messages and produced the expected checksum of **35,184,376,283,136**.
 
-![Pipeline result](images/Pasted%20image%2020261005231759.png)
-
-### Basic Pipeline Using new/delete and Mutex
-
-![Basic pipeline result](images/Pasted%20image%2020261005231828.png)
+![50 runs of each pipeline](images/pipeline-benchmark-runs.png)
 
 ## Why the Implementations Differ
 
-The custom pipeline uses bump-pointer allocation and reuses its arena across batches. Its queue storage is allocated upfront, and pointer transfer does not acquire a mutex or allocate more queue storage.
+The custom pipeline uses bump-pointer allocation and reuses its arena across batches. Its queue storage is allocated upfront, and pointer transfer does not acquire a mutex or allocate more queue storage. Each side also keeps a private copy of the other side's index and reloads the real one only when the queue looks full or empty.
 
 The basic pipeline performs a heap allocation and deletion for every packet. Each push and pop also acquires a mutex, serializing access to the queue. These additional operations help explain the observed difference, but the measurements do not establish how much time each individual operation costs.
 
 ## Limitations
 
-- **These are individual runs.** The screenshots do not establish an average, median, or variation across repeated measurements.
-- **Results depend on the workload and machine.** CPU scheduling, background activity, caches, compiler settings, and execution order can affect the result. The current program runs the custom pipeline before the basic pipeline.
+- **The custom pipeline varies a lot between runs.** Its fastest run was almost 8 times its slowest. Medians of separate blocks of 10 runs ranged from about 75 to 128 million messages/s, so the 7.4x speedup is approximate. The cause of this variation was not measured.
+- **Results depend on the workload and machine.** CPU scheduling, background activity, caches, compiler settings, and execution order can affect the result. The main program runs each pipeline once, with the custom pipeline first, so a single run can land anywhere in the range above.
 - **The comparison changes both allocation and queue design.** It measures their combined effect rather than isolating allocator savings from synchronization savings.
 - **Throughput is not individual message latency.** These results do not establish a per-packet latency distribution or a fixed processing-time guarantee.
