@@ -79,7 +79,7 @@ The run succeeds when both workers return successfully and these checks pass:
 
 # Basic Pipeline:
 
-The alternative implementation is in `include/BasicPipeline.h`. `MutexQueue` wraps a bounded `std::queue<PacketMetadata*>` with `std::mutex` and uses the same effective capacity as the SPSC queue. The producer creates packets with `new`; the consumer checks their sequence, accumulates the same statistics, and calls `delete`. The mutex protects queue operations only, with allocation and processing outside the lock. The workers reuse the same configuration and batch acknowledgement, publishing completion after the batch's packets have been deleted. Unpublished packets are protected by a temporary `std::unique_ptr`, and the queue deletes leftover packets after both workers stop.
+The alternative implementation is in `benchmarks/BasicPipeline.h`. `MutexQueue` wraps a bounded `std::queue<PacketMetadata*>` with `std::mutex` and uses the same effective capacity as the SPSC queue. The producer creates packets with `new`; the consumer checks their sequence, accumulates the same statistics, and calls `delete`. The mutex protects queue operations only, with allocation and processing outside the lock. The workers reuse the same configuration and batch acknowledgement, publishing completion after the batch's packets have been deleted. Unpublished packets are protected by a temporary `std::unique_ptr`, and the queue deletes leftover packets after both workers stop.
 
 ### Limitations
 

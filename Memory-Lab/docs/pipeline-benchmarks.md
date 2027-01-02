@@ -7,7 +7,7 @@ Both pipelines use one producer and one consumer to process 128 batches of 65,53
 - **Arena + SPSC:** Allocate packets from a pre-faulted 2 MiB arena, transfer their pointers through the SPSC queue, and reset the arena after each batch is acknowledged.
 - **Basic pipeline:** Allocate each packet with `new`, transfer its pointer through a mutex-protected `std::queue`, and call `delete` after processing. It uses the same batch acknowledgement and `_mm_pause()` retry policy.
 
-The custom implementation is measured by `RunTimedPipeline()` in `benchmarks/benchmark_pipeline.cpp`. The basic implementation is measured by `RunTimedBaselinePipeline()` in `include/BasicPipeline.h`.
+The custom implementation is measured by `RunTimedPipeline()` in `benchmarks/benchmark_pipeline.cpp`. The basic implementation is measured by `RunTimedBaselinePipeline()` in `benchmarks/BasicPipeline.h`.
 
 1. Create the resources and both worker threads before timing. Each worker waits at a shared start gate.
 2. Once both workers are ready, record the start time with `std::chrono::steady_clock` and release the gate.

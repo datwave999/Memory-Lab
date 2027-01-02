@@ -7,7 +7,7 @@
 #include "ArenaAllocator.h"
 #include "SPSCQueue.h"
 
-// Fixed-size message as out test payload
+// Fixed-size message as our test payload
 struct PacketMetadata
 {
     std::uint64_t sequence;
@@ -21,7 +21,7 @@ struct PipelineConfig
     std::size_t batchCount = 128;
     std::size_t messagesPerBatch = 65536;
 
-    // SPSCQueue with 4095 slots.
+    // 4096 slots, 4095 usable.
     std::size_t queueSlots = 4096;
 };
 

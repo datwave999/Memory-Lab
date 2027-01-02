@@ -30,6 +30,9 @@
     <ClCompile Include="tests\test_spsc.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="tests\test_pipeline.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="benchmarks\benchmark_arena.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -41,7 +44,7 @@
     <ClInclude Include="include\ArenaAllocator.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\BaselinePipeline.h">
+    <ClInclude Include="benchmarks\BasicPipeline.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="tests\TestRunner.h">

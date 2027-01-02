@@ -66,10 +66,10 @@ These are individual runs, not repeated-run statistics. Results depend on the ma
 Memory-Lab.slnx
 README.md
 Memory-Lab/
-    include/       Arena, queue, pipeline declarations, and basic pipeline
+    include/       Arena, queue, and pipeline declarations
     src/           Arena and pipeline implementations; program entry point
     tests/         Arena and SPSC test suites
-    benchmarks/    Arena and custom pipeline measurements
+    benchmarks/    Arena and custom pipeline measurements, and basic pipeline
     docs/          Phase explanations, results, and screenshots
 ```
 

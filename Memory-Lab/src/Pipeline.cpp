@@ -86,7 +86,7 @@ bool RunConsumer(SPSCQueue<PacketMetadata>& queue, const PipelineConfig& config,
     for (std::size_t batch = 0; batch < config.batchCount; ++batch) {
         if (!ConsumeBatch(queue, firstSequence, config.messagesPerBatch, stats, control.stopRequested)) return false;
 
-        // Release, to gurantee all payloads completely processes
+        // Release, to guarantee all payloads completely processed
         control.completedBatches.store(batch + 1, std::memory_order_release);
         firstSequence += config.messagesPerBatch;
     }

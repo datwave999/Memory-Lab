@@ -149,12 +149,13 @@
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\Pipeline.cpp" />
     <ClCompile Include="tests\test_arena.cpp" />
+    <ClCompile Include="tests\test_pipeline.cpp" />
     <ClCompile Include="tests\test_spsc.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="benchmarks\BasicPipeline.h" />
     <ClInclude Include="benchmarks\BenchmarkRunner.h" />
     <ClInclude Include="include\ArenaAllocator.h" />
-    <ClInclude Include="include\BasicPipeline.h" />
     <ClInclude Include="include\Pipeline.h" />
     <ClInclude Include="include\SPSCQueue.h" />
     <ClInclude Include="tests\TestRunner.h" />
